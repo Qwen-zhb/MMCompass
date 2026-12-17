@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="MMCompass diagnoses position bias in generative multimodal reward models. Explore the benchmark, dual-order evaluation, and CompassRM with GXPO.">
+  <meta name="theme-color" content="#fafaf8">
+  <title>MMCompass | Order-Robust Multimodal Reward Modeling</title>
+  <link rel="icon" type="image/svg+xml" href="assets/compass.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <nav class="nav-shell" aria-label="Main navigation">
+      <a class="wordmark" href="#top"><img src="assets/compass.svg" width="30" height="30" alt="">MMCompass</a>
+      <div class="nav-links"><a href="#abstract">Overview</a><a href="#benchmark">Benchmark</a><a href="#method">Method</a><a href="#results">Results</a></div>
+      <a class="nav-paper" href="assets/MMCompass.pdf" target="_blank" rel="noopener">Read paper <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <main id="main">
+    <section class="hero" id="top" aria-labelledby="paper-title">
+      <div class="eyebrow"><span class="tiny-compass" aria-hidden="true">✦</span> NeurIPS 2026 <span class="eyebrow-divider">/</span> MULTIMODAL REWARD MODELING</div>
+      <div class="hero-brand"><img src="assets/compass.svg" width="72" height="72" alt=""><span>MM<span class="brand-accent">Compass</span></span></div>
+      <h1 id="paper-title">Diagnosing and Mitigating Position Bias<br class="desktop-break"> in Generative Multimodal Reward Models</h1>
+      <p class="hero-subtitle">A compass for reliable judgments — in either response order.</p>
+      <div class="authors" aria-label="Authors">
+        <p><span>Hongbo Zhao<sup>*</sup></span><span>Mingkun Yang<sup>*</sup></span><span>Yantao Liu</span><span>Yichang Zhang</span></p>
+        <p><span>Fei Huang</span><span>Zhibo Yang<sup>†</sup></span><span>Dayiheng Liu</span><span>Shuai Bai<sup>†</sup></span></p>
+      </div>
+      <p class="affiliation">Alibaba Token Hub, Alibaba Group</p>
+      <p class="author-notes"><span>* Equal contribution</span><span>† Corresponding authors</span></p>
+      <div class="resource-links" aria-label="Project resources">
+        <a class="button button-primary" href="assets/MMCompass.pdf" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5M8 13h8M8 17h5"/></svg>Paper <span class="button-tag">PDF</span></a>
+        <a class="button" href="https://github.com/Qwen-zhb/MMCompass" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8-4 4 4 4m8-8 4 4-4 4m-3-10-2 12"/></svg>Code <span class="button-tag">GitHub</span></a>
+        <a class="button" href="https://github.com/Qwen-zhb/MMCompass/blob/main/mmcompass_test.jsonl" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></svg>Dataset <span class="button-tag">JSONL</span></a>
+        <a class="button" href="#citation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h5v7H5zM14 6h5v7h-5zM10 13c0 4-2 5-4 5m13-5c0 4-2 5-4 5"/></svg>BibTeX</a>
+      </div>
+    </section>
+    <section class="overview-section container" aria-label="MMCompass at a glance">
+      <figure class="paper-figure overview-figure">
+        <div class="figure-topline"><span class="figure-label">THE BIG PICTURE</span><span class="figure-source">Figure 1 · Paper overview</span></div>
+        <img class="overview-image" src="assets/overview.png" alt="MMCompass overview: compare forward and reversed response orders, measure accuracy, symmetric accuracy and verdict guess rate, and cover nine multimodal domains." width="2200" height="730">
+        <figcaption>Reliable evaluation begins with a simple question: <strong>does the judgment survive a swap?</strong></figcaption>
+      </figure>
+      <div class="stats-row">
+        <div><strong>770</strong><span>Verified preference pairs</span></div>
+        <div><strong>9</strong><span>Multimodal domains</span></div>
+        <div><strong>16</strong><span>Response-source VLMs</span></div>
+        <div><strong>0.658</strong><span>Fleiss’ κ agreement</span></div>
+      </div>
+    </section>
+    <section class="section container narrow" id="abstract" aria-labelledby="abstract-title">
+      <p class="section-kicker">Abstract</p>
+      <h2 id="abstract-title">Accuracy alone can hide an unreliable judge.</h2>
+      <p class="lead">Generative multimodal reward models (RMs) are increasingly used for ranking, alignment, and automatic evaluation, making their reliability a central concern. However, existing multimodal reward benchmarks remain limited in annotation rigor, domain coverage, and response diversity, and offer limited support for systematic diagnosis of cross-order consistency.</p>
+      <p>We introduce <strong>MMCompass</strong>, a benchmark for reliable, order-robust, and diagnostic evaluation of generative multimodal RMs. It contains rigorously verified preference pairs spanning 9 multimodal domains, with candidate responses collected from 16 vision-language models. Its order-reversal protocol reports three complementary metrics: overall accuracy, symmetric accuracy, and verdict guess rate.</p>
+      <p>Experiments show that position bias is pervasive even among strong multimodal judges, and that standard accuracy can substantially overestimate reliability. Motivated by this diagnosis, we propose <strong>CompassRM</strong>, which combines dual-order supervised fine-tuning with <strong>GXPO</strong>, a symmetry-aware optimization objective. On MMCompass, VLRewardBench, and MMRewardBench, CompassRM consistently improves both robustness and overall judgment accuracy.</p>
+      <div class="findings" aria-label="Key findings">
+        <article><span class="finding-number">01</span><h3>Bias is pervasive</h3><p>Gemini-3.1-Flash-Lite reaches 0.583 Acc, but only 0.284 Acc<sub>sym</sub> with 0.652 VG.</p></article>
+        <article><span class="finding-number">02</span><h3>Similar Acc ≠ similar robustness</h3><p>Qwen3.8-Max and Seed-2.1-Pro have close Acc, yet VG is 0.068 vs. 0.153.</p></article>
+        <article><span class="finding-number">03</span><h3>Robustness can be trained</h3><p>CompassRM-122B lifts MMCompass Acc<sub>sym</sub> from 0.060 to 0.662 over its instruct backbone.</p></article>
+      </div>
+    </section>
+
+    <section class="section band" id="benchmark" aria-labelledby="benchmark-title">
+      <div class="container">
+        <div class="section-heading"><p class="section-kicker">The benchmark</p><h2 id="benchmark-title">Built for difficult, verified, order-aware comparison</h2><p>MMCompass covers objective and subjective multimodal judgments, supports explicit ties, and evaluates every pair in both response orders.</p></div>
+        <div class="compare-wrap" role="region" aria-label="Benchmark comparison table" tabindex="0">
+          <table class="compare-table">
+            <caption>Comparison with pairwise multimodal reward model benchmarks</caption>
+            <thead><tr><th scope="col">Dimension</th><th scope="col">VL-RB</th><th scope="col">MMRB</th><th scope="col">MLLM-as-a-Judge</th><th scope="col" class="highlight-col">MMCompass</th></tr></thead>
+            <tbody>
+              <tr><th scope="row"># Domains</th><td>3</td><td>6</td><td>4</td><td class="highlight-col"><strong>9</strong></td></tr>
+              <tr><th scope="row"># Response models</th><td>Unknown</td><td>6</td><td>7</td><td class="highlight-col"><strong>16</strong></td></tr>
+              <tr><th scope="row">Annotators</th><td>Model / Human</td><td>Multiple</td><td>Human</td><td class="highlight-col">Multiple</td></tr>
+              <tr><th scope="row">Judgment critique</th><td class="no">No</td><td class="no">No</td><td class="no">No</td><td class="highlight-col yes">Yes</td></tr>
+              <tr><th scope="row">Tie choice</th><td class="no">No</td><td class="no">No</td><td class="no">No</td><td class="highlight-col yes">Yes</td></tr>
+              <tr><th scope="row">IAA reported</th><td class="no">No</td><td class="no">No</td><td class="no">No</td><td class="highlight-col">0.658 Fleiss’ κ</td></tr>
+              <tr><th scope="row">Metrics</th><td>Acc</td><td>Acc</td><td>Acc</td><td class="highlight-col">Acc, Acc<sub>sym</sub>, VG</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <figure class="paper-figure wide-figure">
+          <div class="figure-topline"><span class="figure-label">CONSTRUCTION PIPELINE</span><span class="figure-source">Figure 2</span></div>
+          <img src="assets/annotation-pipeline.png" alt="Four-stage MMCompass construction pipeline: query collection and response pairing, AI-assisted difficulty filtering, multi-stage human verification, and expert calibration and sampling." width="2400" height="989" loading="lazy">
+          <figcaption>From a ~20k query pool to 770 verified pairs: cross-order judge disagreement surfaces hard cases, then blind three-way annotation and senior review set the final label.</figcaption>
+        </figure>
+        <div class="split">
+          <div class="pipeline-list">
+            <h3>Four stages of quality control</h3>
+            <ol>
+              <li><strong>Collect &amp; pair.</strong> Curate around 20k queries and randomly pair responses from 16 diverse VLMs.</li>
+              <li><strong>Filter for difficulty.</strong> Two sampled strong judges evaluate opposite orders; disagreements are preferentially retained.</li>
+              <li><strong>Verify with humans.</strong> Three independent annotators choose A, B, or Tie; disputes receive two more annotators.</li>
+              <li><strong>Calibrate &amp; sample.</strong> Senior reviewers verify labels, then the final set is balanced by domain, source, and difficulty.</li>
+            </ol>
+          </div>
+          <div class="domain-card">
+            <div class="domain-head"><h3>Domain distribution</h3><span>770 pairs</span></div>
+            <div class="domain-bars" id="domain-bars"></div>
+            <p class="domain-note"><span class="dot objective"></span>Objective grounding &amp; reasoning <span class="dot subjective"></span>Subjective holistic judgment</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section container" id="protocol" aria-labelledby="protocol-title">
+      <div class="section-heading"><p class="section-kicker">Evaluation protocol</p><h2 id="protocol-title">Every pair is judged twice — then the order is swapped</h2><p>For each question <em>q</em>, a judge compares (o<sub>1</sub>, o<sub>2</sub>) and (o<sub>2</sub>, o<sub>1</sub>). Labels are mapped back to the same frame: A ↔ B, while Tie stays Tie.</p></div>
+      <div class="metric-grid">
+        <article class="metric-card"><span class="metric-symbol">Acc</span><h3>Overall accuracy</h3><div class="formula">Acc = <span class="frac"><span>1</span><span>2N</span></span> Σ<sub>i</sub> ( c<sub>fwd</sub>(i) + c<sub>rev</sub>(i) )</div><p>Averages correctness over both orders. Random guessing still scores 0.333.</p></article>
+        <article class="metric-card"><span class="metric-symbol">Acc<sub>sym</sub></span><h3>Symmetric accuracy</h3><div class="formula">Acc<sub>sym</sub> = <span class="frac"><span>1</span><span>N</span></span> Σ<sub>i</sub> c<sub>fwd</sub>(i) · c<sub>rev</sub>(i)</div><p>Credits a pair only when the judge is correct in both orders. Random baseline: 0.111.</p></article>
+        <article class="metric-card"><span class="metric-symbol">VG</span><h3>Verdict guess rate</h3><div class="formula">VG = <span class="frac"><span>1</span><span>N</span></span> Σ<sub>i</sub> 𝟙[ J<sub>fwd</sub> ≠ <span class="overline">J<sub>rev</sub></span> ]</div><p>Measures cross-order inconsistency directly. An ideal position-invariant judge has VG = 0.</p></article>
+      </div>
+      <div class="swap-demo" aria-labelledby="swap-title">
+        <div class="swap-copy">
+          <p class="section-kicker">Try the swap test</p>
+          <h3 id="swap-title">Ground truth: Response 1 is better</h3>
+          <p>Choose what a judge says in each order. In the reversed order, Response 1 is shown as B.</p>
+        </div>
+        <div class="swap-controls">
+          <fieldset><legend>Forward order <span>(Res 1, Res 2)</span></legend><div class="segmented" data-order="fwd"><button type="button" data-value="A" aria-pressed="true">A</button><button type="button" data-value="Tie" aria-pressed="false">Tie</button><button type="button" data-value="B" aria-pressed="false">B</button></div><p class="target">Correct answer: A</p></fieldset>
+          <fieldset><legend>Reversed order <span>(Res 2, Res 1)</span></legend><div class="segmented" data-order="rev"><button type="button" data-value="A" aria-pressed="true">A</button><button type="button" data-value="Tie" aria-pressed="false">Tie</button><button type="button" data-value="B" aria-pressed="false">B</button></div><p class="target">Correct answer: B</p></fieldset>
+        </div>
+        <div class="swap-result" aria-live="polite">
+          <div><span>Acc contribution</span><strong id="swap-acc">0.5</strong></div>
+          <div><span>Acc<sub>sym</sub> contribution</span><strong id="swap-sym">0</strong></div>
+          <div><span>Verdict guess</span><strong id="swap-vg">Yes</strong></div>
+          <p id="swap-message">Position bias: the judge always picks the first response. It earns half the Acc credit, but no symmetric credit.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section band" id="method" aria-labelledby="method-title">
+      <div class="container">
+        <div class="section-heading"><p class="section-kicker">CompassRM</p><h2 id="method-title">From diagnosis to an order-robust reward model</h2><p>CompassRM builds on Qwen3.5-35B-A3B and Qwen3.5-122B-A10B instruct backbones with two training stages.</p></div>
+        <figure class="paper-figure wide-figure">
+          <div class="figure-topline"><span class="figure-label">TRAINING PIPELINE</span><span class="figure-source">Figure 3</span></div>
+          <img src="assets/gxpo.png" alt="CompassRM pipeline: dual-order SFT on both response orders, followed by GXPO that couples forward and reverse rollout groups through a paired reward matrix." width="2200" height="1133" loading="lazy">
+          <figcaption>GXPO couples forward and reverse rollout groups through a G × G paired reward matrix, then pools both groups for normalized credit assignment.</figcaption>
+        </figure>
+        <div class="method-grid">
+          <article class="stage-card"><span class="stage-pill">Stage I</span><h3>Dual-order SFT</h3><p>Each annotated pair is converted into forward and reversed training instances with symmetrically mapped labels. The model learns to write a concise critique, then a discrete verdict.</p><p class="muted-note">Critiques are filtered for factual grounding, coverage, and bias.</p></article>
+          <article class="stage-card"><span class="stage-pill sage">Stage II</span><h3>GXPO: Group Cross Policy Optimization</h3><p>A reliable judge should be right under both orderings. GXPO rewards their interaction:</p><div class="formula reward-formula">R<sub>pair</sub>[i,j] = r<sub>pos,i</sub> + r<sub>neg,j</sub> + r<sub>pos,i</sub>r<sub>neg,j</sub></div>
+            <div class="reward-matrix" aria-label="GXPO paired reward values"><div class="matrix-label"></div><div class="matrix-label">Reverse ✓</div><div class="matrix-label">Reverse ✗</div><div class="matrix-label">Forward ✓</div><div class="cell high">3<small>both correct</small></div><div class="cell mid">1<small>one correct</small></div><div class="cell matrix-label">Forward ✗</div><div class="cell mid">1<small>one correct</small></div><div class="cell low">0<small>both wrong</small></div></div>
+            <p class="muted-note">Rollout advantages average over their paired interactions, then are jointly normalized across both groups.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section container" id="results" aria-labelledby="results-title">
+      <div class="section-heading"><p class="section-kicker">Results</p><h2 id="results-title">MMCompass leaderboard</h2><p>Sort by any metric to see how overall accuracy and order robustness diverge. (T) = thinking mode, (I) = instruct mode.</p></div>
+      <div class="table-toolbar">
+        <div class="filter-group" role="group" aria-label="Filter models"><button type="button" data-filter="all" aria-pressed="true">All models</button><button type="button" data-filter="judge" aria-pressed="false">Frontier judges</button><button type="button" data-filter="qwen" aria-pressed="false">Qwen T vs I</button><button type="button" data-filter="compass" aria-pressed="false">CompassRM</button></div>
+        <label class="toggle"><input type="checkbox" id="domain-toggle"> Show 9 domain scores</label>
+      </div>
+      <div class="leaderboard-wrap" role="region" aria-label="MMCompass leaderboard" tabindex="0">
+        <table class="leaderboard" id="leaderboard"><thead></thead><tbody></tbody></table>
+      </div>
+      <p class="table-note">Random baseline: Acc 0.333 · Acc<sub>sym</sub> 0.111 · VG 0.667. The gap bar shows Acc − Acc<sub>sym</sub>; a larger gap means more correct-looking judgments do not survive the swap.</p>
+
+      <div class="gain-panel">
+        <div class="gain-head">
+          <div><p class="section-kicker">CompassRM vs. instruct backbone</p><h3>Consistent gains across three benchmarks</h3></div>
+          <div class="gain-controls">
+            <div class="filter-group compact" role="group" aria-label="Model scale"><button type="button" data-scale="35B" aria-pressed="false">35B</button><button type="button" data-scale="122B" aria-pressed="true">122B</button></div>
+            <div class="filter-group compact" role="group" aria-label="Benchmark"><button type="button" data-bench="vl" aria-pressed="false">VLRewardBench</button><button type="button" data-bench="mmrb" aria-pressed="false">MMRewardBench</button><button type="button" data-bench="mmc" aria-pressed="true">MMCompass</button></div>
+          </div>
+        </div>
+        <div class="gain-bars" id="gain-bars" aria-live="polite"></div>
+      </div>
+
+      <div class="results-split">
+        <article class="mini-card">
+          <h3>Ablation on CompassRM-122B</h3><p class="mini-sub">MMCompass · each step adds to the previous one</p>
+          <div class="ablation" id="ablation"></div>
+          <p class="muted-note">Versus dual-order RL, GXPO keeps Acc comparable (0.7247 vs. 0.7253) while improving Acc<sub>sym</sub> by +0.0129 and lowering VG by −0.0363.</p>
+        </article>
+        <article class="mini-card">
+          <h3>Compact judgments</h3><p class="mini-sub">Average output tokens on MMCompass</p>
+          <div class="tokens" id="tokens"></div>
+          <p class="muted-note">CompassRM emits 22× fewer tokens than thinking variants, without relying on lengthy test-time deliberation.</p>
+        </article>
+      </div>
+      <div class="rlhf-note"><strong>Downstream RLHF.</strong> Using CompassRM-122B as the pairwise judge raised Qwen3.7-Plus-Thinking’s LLM arena score from 1262 to 1272; side-by-side human evaluation showed a 5.4% higher win rate over the unaligned baseline.</div>
+    </section>
+
+    <section class="section band" id="citation" aria-labelledby="citation-title">
+      <div class="container narrow">
+        <p class="section-kicker">Citation</p>
+        <h2 id="citation-title">BibTeX</h2>
+        <div class="bibtex-card">
+          <button class="copy-button" type="button" id="copy-bibtex">Copy</button>
+<pre><code id="bibtex">@inproceedings{zhaommcompass,
+  title={MMCompass: Diagnosing and Mitigating Position Bias in Generative Multimodal Reward Models},
+  author={Zhao, Hongbo and Yang, Mingkun and Liu, Yantao and Zhang, Yichang and Huang, Fei and Yang, Zhibo and Liu, Dayiheng and Bai, Shuai},
+  year={2026},
+  booktitle={The Fortieth Annual Conference on Neural Information Processing Systems}
+}</code></pre>
+        </div>
+        <p class="ack">We thank the Qwen Team at Alibaba Token Hub (ATH), Alibaba Group, for providing the computational resources and foundation models used in this research.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer container"><a class="wordmark" href="#top"><img src="assets/compass.svg" width="26" height="26" alt="">MMCompass</a><p>Alibaba Token Hub, Alibaba Group · 2026</p><a href="assets/MMCompass.pdf" target="_blank" rel="noopener">Read the full paper ↗</a></footer>
+  <script src="results-data.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
