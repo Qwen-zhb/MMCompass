@@ -1,5 +1,7 @@
 # MMCompass
 
+[**Dataset on Hugging Face**](https://huggingface.co/datasets/Qwen-bobo/MMCompass)
+
 A human-annotated benchmark for **multimodal pairwise reward models and LLM judges**.
 Each item gives an image-grounded question and two candidate answers from
 different models; the label is a human preference between them.
